@@ -18,7 +18,11 @@ A native Quasar plugin for persistent, automatically updating Discord status emb
 
 LiveStatus is intended to run in the Quasar host as a bounded background service, using the public plugin SDK and a durable configuration and message-state store. It does not modify Space Engineers simulation or networking.
 
-The initial source audit against [Quasar v1.8.19](https://github.com/CometWorks/quasar/tree/v1.8.19) identified two integration gaps: the public Discord channel interface only posts plain text, and background access to complete server telemetry still needs qualification. The underlying Discord library supports message creation and editing, and Quasar already collects the required telemetry.
+The development baseline is Quasar **1.8.19**, Magnetar **2.4.3.16**, and Space Engineers dedicated server **1.211.019** (confirmed on the initial test server).
+
+The [Quasar v1.8.19 source](https://github.com/CometWorks/quasar/tree/v1.8.19) exposes read-only `quasar.core/servers.list`, `servers.status`, and `players.list` operations. The public monitor principal and operation dispatcher provide a candidate for unattended telemetry reads under the configured RBAC rules. This path still requires a runtime proof of concept; LiveStatus must not elevate privileges or bypass policy checks.
+
+Persistent Discord message management remains the primary SDK gap. [IQuasarDiscordChannels](https://github.com/CometWorks/quasar/blob/v1.8.19/Quasar.Plugin.Abstractions/Discord/IQuasarDiscordChannels.cs) exposes plain-text posting only, while the connected messenger is internal. The underlying Discord library implements message creation and editing. A narrow public, guild-scoped message creation/editing contract would allow LiveStatus to reuse the existing bot without extracting credentials or relying on internal APIs.
 
 The preferred approach is to use supported SDK contracts, proposing backward-compatible additions upstream if necessary. The initial milestone is a single persistent embed on a standalone server; cluster support and configuration UI follow after the integration is proven.
 
