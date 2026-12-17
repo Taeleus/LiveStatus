@@ -1,8 +1,16 @@
 # LiveStatus
 
-A native Quasar plugin for persistent, automatically updating Discord status embeds for Space Engineers servers managed by Quasar and Magnetar.
+A proposed native Quasar plugin for persistent, automatically updating Discord status embeds for Space Engineers servers managed by Quasar and Magnetar.
 
-**Status: Early development — not yet installable.**
+## Project status
+
+**Development is on hold pending upstream support. LiveStatus is not currently installable.**
+
+Quasar's public plugin SDK currently supports plain-text Discord channel posting but does not expose the message creation and editing capabilities required to maintain a persistent status embed using its existing bot.
+
+A feature request has been submitted upstream: [CometWorks/quasar#611 — Persistent, Automatically Updating Discord Server Status Embed](https://github.com/CometWorks/quasar/issues/611).
+
+If Quasar implements this functionality natively, a separate plugin may no longer be necessary. If the required SDK capabilities become available instead, LiveStatus can resume development as a standalone plugin. The project will not require a custom Quasar fork, unsupported internal API access, or an additional Discord bot.
 
 ## Planned features
 
@@ -16,19 +24,9 @@ A native Quasar plugin for persistent, automatically updating Discord status emb
 
 ## Architecture
 
-LiveStatus is intended to run in the Quasar host as a bounded background service, using the public plugin SDK and a durable configuration and message-state store. It does not modify Space Engineers simulation or networking.
+LiveStatus is intended to run in the Quasar host as a bounded background service, using supported public plugin SDK contracts and a durable configuration and message-state store. It does not modify Space Engineers simulation or networking.
 
-The development baseline is Quasar **1.8.19**, Magnetar **2.4.3.16**, and Space Engineers dedicated server **1.211.019** (confirmed on the initial test server).
-
-The [Quasar v1.8.19 source](https://github.com/CometWorks/quasar/tree/v1.8.19) exposes read-only `quasar.core/servers.list`, `servers.status`, and `players.list` operations. The public monitor principal and operation dispatcher provide a candidate for unattended telemetry reads under the configured RBAC rules. This path still requires a runtime proof of concept; LiveStatus must not elevate privileges or bypass policy checks.
-
-Persistent Discord message management remains the primary SDK gap. [IQuasarDiscordChannels](https://github.com/CometWorks/quasar/blob/v1.8.19/Quasar.Plugin.Abstractions/Discord/IQuasarDiscordChannels.cs) exposes plain-text posting only, while the connected messenger is internal. The underlying Discord library implements message creation and editing. A narrow public, guild-scoped message creation/editing contract would allow LiveStatus to reuse the existing bot without extracting credentials or relying on internal APIs.
-
-The preferred approach is to use supported SDK contracts, proposing backward-compatible additions upstream if necessary. The initial milestone is a single persistent embed on a standalone server; cluster support and configuration UI follow after the integration is proven.
-
-## Development
-
-Target: C# / .NET 10, native Quasar plugin. Compatibility and installation instructions will be published after the proof of concept has been built and tested.
+The initial architecture assessment targets Quasar 1.8.19 and .NET 10. The existing server and player status operations provide a potential route to telemetry under Quasar's authorization policies, subject to runtime validation. Persistent Discord message management remains the primary blocker.
 
 ## Related projects
 
